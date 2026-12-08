@@ -92,7 +92,10 @@ func TestTokenBucketSimulation(t *testing.T) {
 	}
 
 	clock.Advance(2 * time.Second) // 2 tokens refilled
-	if !tb.Allow("a").Allowed || tb.Allow("a").Allowed {
+	first := tb.Allow("a")
+	second := tb.Allow("a")
+
+	if !first.Allowed || !second.Allowed {
 		t.Fatal("two requests at t=2s should be allowed")
 	}
 	if tb.Allow("a").Allowed {

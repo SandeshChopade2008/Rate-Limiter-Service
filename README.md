@@ -1,6 +1,4 @@
 # Rate-Limiter-service
-=======
-# Rate Limiter Service
 
 A rate limiter written in Go, with two algorithms behind one interface, HTTP middleware, and a live dashboard.
 

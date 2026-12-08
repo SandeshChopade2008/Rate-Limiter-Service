@@ -41,6 +41,13 @@ func main() {
 	window := flag.Duration("window", 10*time.Second, "window length (token: time to refill a full bucket)")
 	flag.Parse()
 
+	if *limit <= 0 {
+		log.Fatal("-limit must be greater than 0")
+	}
+	if *window <= 0 {
+		log.Fatal("-window must be greater than 0")
+	}
+
 	var l limiter.Limiter
 	switch *algo {
 	case "fixed":
