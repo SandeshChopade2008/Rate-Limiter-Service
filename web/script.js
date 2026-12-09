@@ -3,6 +3,7 @@ const $ = (s) => document.querySelector(s);
 const MAX_BARS = 48;
 let cfg = null, timer = null;
 const history = [];     // true = allowed, false = blocked
+history.push(...JSON.parse(sessionStorage.getItem('history') || '[]'));
 const left = {};        // remaining quota per client, learned from response headers
 let retryUntil = {};    // when each client may try again
 
@@ -57,6 +58,8 @@ async function ping() {
     left[c] = Number(res.headers.get('X-RateLimit-Remaining'));
     history.push(res.ok);
     if (history.length > MAX_BARS) history.shift();
+
+    sessionStorage.setItem('history', JSON.stringify(history));
 
     const status = $('#status');
     if (res.ok) {

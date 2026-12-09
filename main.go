@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"flag"
+	"io/fs"
 	"log"
 	"math"
 	"net"
@@ -19,13 +20,13 @@ import (
 	"syscall"
 	"time"
 
-	_ "embed"
+	"embed"
 
 	"github.com/SandeshChopade2008/Rate-Limiter-service/limiter"
 )
 
-//go:embed web/index.html
-var dashboard []byte
+//go:embed web
+var webFiles embed.FS
 
 // stats counts decisions. atomic counters are safe to update from many requests at once.
 type stats struct {
@@ -64,15 +65,13 @@ func main() {
 
 	st := &stats{started: time.Now()}
 
+	webFS, err := fs.Sub(webFiles, "web")
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	mux := http.NewServeMux()
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" {
-			http.NotFound(w, r)
-			return
-		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write(dashboard)
-	})
+	mux.Handle("/", http.FileServer(http.FS(webFS)))
 	// Only this endpoint is protected: the middleware wraps its handler.
 	mux.Handle("/api/ping", rateLimit(l, st, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
